@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fresh Counter Studio</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+            font-family: "Poppins", sans-serif;
+
+            /* Background mới tươi sáng hơn */
+            background:
+                radial-gradient(circle at top left, #c7f9ff 0%, transparent 35%),
+                radial-gradient(circle at bottom right, #ffe0f0 0%, transparent 35%),
+                linear-gradient(135deg, #f8fbff 0%, #f0fff7 50%, #fff7fb 100%);
+        }
+
+        /* Blob background */
+        .blob {
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.45;
+            animation: float 8s infinite ease-in-out alternate;
+        }
+
+        .blob1 {
+            background: #7dd3fc;
+            top: -60px;
+            left: -40px;
+        }
+
+        .blob2 {
+            background: #f9a8d4;
+            bottom: -80px;
+            right: -40px;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            from {
+                transform: translateY(0px) translateX(0px);
+            }
+
+            to {
+                transform: translateY(20px) translateX(15px);
+            }
+        }
+
+        .app {
+            position: relative;
+            z-index: 2;
+
+            width: 100%;
+            max-width: 390px;
+
+            padding: 35px 28px;
+
+            border-radius: 30px;
+
+            background: rgba(255, 255, 255, 0.75);
+
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+
+            border: 1px solid rgba(255, 255, 255, 0.7);
+
+            box-shadow:
+                0 10px 40px rgba(0, 0, 0, 0.05),
+                0 2px 10px rgba(255, 255, 255, 0.5);
+
+            text-align: center;
+        }
+
+        .title {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #06b6d4;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .counter {
+            font-size: 95px;
+            font-weight: 800;
+            color: #0f172a;
+
+            transition: all 0.25s ease;
+            margin-bottom: 30px;
+        }
+
+        .positive {
+            color: #10b981;
+            text-shadow: 0 10px 25px rgba(16, 185, 129, 0.25);
+        }
+
+        .negative {
+            color: #f43f5e;
+            text-shadow: 0 10px 25px rgba(244, 63, 94, 0.25);
+        }
+
+        .btns {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            transition: 0.25s ease;
+            color: white;
+            font-weight: 700;
+        }
+
+        .minus,
+        .plus {
+            flex: 2;
+            padding: 16px;
+            border-radius: 18px;
+            font-size: 18px;
+        }
+
+        .minus {
+            background: linear-gradient(135deg, #fb7185, #f43f5e);
+            box-shadow: 0 10px 20px rgba(244, 63, 94, 0.25);
+        }
+
+        .plus {
+            background: linear-gradient(135deg, #34d399, #10b981);
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.25);
+        }
+
+        .reset {
+            flex: 1;
+            border-radius: 18px;
+            background: white;
+            color: #475569;
+            font-size: 22px;
+
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        button:hover {
+            transform: translateY(-3px) scale(1.02);
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        .history {
+            background: rgba(255, 255, 255, 0.55);
+            border-radius: 20px;
+            padding: 16px;
+            text-align: left;
+
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .history-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 12px;
+        }
+
+        .history-title b {
+            font-size: 13px;
+            color: #0f172a;
+        }
+
+        .history-title span {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .history-list {
+            max-height: 120px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .history-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .history-list::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 20px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            padding: 10px 0;
+
+            border-bottom: 1px solid #f1f5f9;
+
+            font-size: 13px;
+            color: #334155;
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        .tag {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .pulse {
+            animation: pulse 0.25s ease;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.08);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @media(max-width: 450px) {
+            .counter {
+                font-size: 78px;
+            }
+
+            .app {
+                padding: 28px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+
+    <div class="app">
+
+        <div class="title">Fresh Counter</div>
+        <div class="subtitle">
+            Minimal • Colorful • Modern
+        </div>
+
+        <div id="counter" class="counter">0</div>
+
+        <div class="btns">
+            <button class="minus">−1</button>
+            <button class="reset">↺</button>
+            <button class="plus">+1</button>
+        </div>
+
+        <div class="history">
+
+            <div class="history-title">
+                <b>Hoạt động gần đây</b>
+                <span>Live</span>
+            </div>
+
+            <div class="history-list" id="historyList"></div>
+
+        </div>
+
+    </div>
+
+    <script>
+        $(document).ready(function () {
+
+            const STORAGE_KEY = "fresh_counter_v2";
+
+            let count = 0;
+
+            const ui = {
+                counter: $("#counter"),
+                plus: $(".plus"),
+                minus: $(".minus"),
+                reset: $(".reset"),
+                history: $("#historyList")
+            };
+
+            // LOAD
+            function load() {
+                const saved = localStorage.getItem(STORAGE_KEY);
+
+                if (saved !== null) {
+                    count = parseInt(saved);
+                }
+            }
+
+            // SAVE
+            function save() {
+                localStorage.setItem(STORAGE_KEY, count);
+            }
+
+            // RENDER
+            function render() {
+
+                ui.counter
+                    .text(count)
+                    .removeClass("positive negative pulse");
+
+                if (count > 0) {
+                    ui.counter.addClass("positive");
+                }
+
+                if (count < 0) {
+                    ui.counter.addClass("negative");
+                }
+
+                setTimeout(() => {
+                    ui.counter.addClass("pulse");
+                }, 10);
+
+                save();
+            }
+
+            // LOG
+            function log(action, value) {
+
+                const time = new Date().toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit"
+                });
+
+                ui.history.prepend(`
+                    <div class="item">
+                        <span>${action} → <b>${value}</b></span>
+                        <span class="tag">${time}</span>
+                    </div>
+                `);
+            }
+
+            // ACTIONS
+            function increase() {
+                count++;
+                render();
+                log("Tăng", count);
+            }
+
+            function decrease() {
+                count--;
+                render();
+                log("Giảm", count);
+            }
+
+            function reset() {
+                count = 0;
+                render();
+                log("Reset", count);
+            }
+
+            // EVENTS
+            ui.plus.click(increase);
+            ui.minus.click(decrease);
+            ui.reset.click(reset);
+
+            // KEYBOARD
+            $(document).keydown(function (e) {
+
+                if (e.key === "+" || e.key === "=") {
+                    increase();
+                }
+
+                if (e.key === "-") {
+                    decrease();
+                }
+
+                if (e.key === "0" || e.key === "Backspace") {
+                    reset();
+                }
+            });
+
+            // INIT
+            load();
+            render();
+
+        });
+    </script>
+
+</body>
+
+</html>
